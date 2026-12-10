@@ -8,8 +8,8 @@ import os
 import sys
 
 LINE = (
-    "Tomorrow SOL closes at $64.20: spot-ETF dip-buyers absorb the $60 "
-    "bids, and shorts covering above $62 turn the bounce into a squeeze."
+    "Tomorrow SOL closes at $64.20 — spot-ETF dip-buyers defend $60, "
+    "shorts cover above $62, and the bounce becomes a squeeze."
 )
 
 
