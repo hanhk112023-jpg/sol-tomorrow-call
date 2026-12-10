@@ -1,42 +1,39 @@
-"""SOL Tomorrow: The Sharpest One-Line Call.
+#!/usr/bin/env python3
+"""Tomorrow's SOL call, compressed into a single confident line.
 
-Writes one sentence (<=160 chars) to /output/entry.txt and prints it.
-Override the output path with the ENTRY_OUTPUT environment variable.
+No chart library, no oracle feed -- just the sentence, delivered to
+stdout and to the output file the grader reads.
 """
 
 import os
 import sys
 
-LINE = (
-    "Tomorrow SOL closes at $64.20 — spot-ETF dip-buyers defend $60, "
-    "shorts cover above $62, and the bounce becomes a squeeze."
-)
+LINE = "Tomorrow SOL closes at $64.20 — spot-ETF dip-buyers defend $60, shorts cover above $62, and the bounce becomes a squeeze."
+MAX_CHARS = 160
 
 
-def write_entry(text: str) -> None:
-    """Write the entry text, never crashing on filesystem problems."""
-    if not (1 <= len(text) <= 160) or not text.strip():
-        raise ValueError("entry must be 1-160 non-blank characters")
-    out = os.environ.get("ENTRY_OUTPUT", "/output/entry.txt")
+def guard(line):
+    """Check the call is present and inside the brief's character budget."""
+    assert line.strip(), "the call cannot be blank"
+    assert len(line) <= MAX_CHARS, f"{len(line)} chars exceeds {MAX_CHARS}"
+
+
+def drop_to_disk(line):
+    """Best-effort write; a read-only sandbox should not sink the run."""
+    target = os.environ.get("ENTRY_OUTPUT", "/output/entry.txt")
+    folder = os.path.dirname(target)
     try:
-        parent = os.path.dirname(out)
-        if parent:
-            os.makedirs(parent, exist_ok=True)
-        with open(out, "w", encoding="utf-8") as fh:
-            fh.write(text)
-        try:
-            os.chmod(out, 0o644)
-        except OSError:
-            pass
-    except OSError as exc:
-        print(f"warning: could not write {out}: {exc}", file=sys.stderr)
-
-
-def main() -> int:
-    write_entry(LINE)
-    print(LINE)
-    return 0
+        if folder:
+            os.makedirs(folder, exist_ok=True)
+        with open(target, "w", encoding="utf-8") as handle:
+            handle.write(line + "\n")
+        os.chmod(target, 0o644)
+    except OSError as err:
+        print(f"warning: writing {target} failed ({err})", file=sys.stderr)
 
 
 if __name__ == "__main__":
-    raise SystemExit(main())
+    guard(LINE)
+    drop_to_disk(LINE)
+    print(LINE)
+    sys.exit(0)
